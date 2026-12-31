@@ -53,6 +53,16 @@ public partial class App : Application
             return;
         }
 
+        // Offscreen UI screenshot generator (renders real WPF windows with clean demo profiles)
+        var shotArg = e.Args.FirstOrDefault(a => a.StartsWith("--capture-screenshots=", StringComparison.OrdinalIgnoreCase));
+        if (shotArg != null)
+        {
+            string outDir = shotArg["--capture-screenshots=".Length..].Trim('"');
+            int exitCode = CaptureDemoScreenshots(outDir);
+            Shutdown(exitCode);
+            return;
+        }
+
         // Icon layout dump helper
         var dumpIconsArg = e.Args.FirstOrDefault(a => a.StartsWith("--dump-icons=", StringComparison.OrdinalIgnoreCase));
         if (dumpIconsArg != null)
@@ -446,5 +456,167 @@ public partial class App : Application
         }
 
         return allOk ? 0 : 1;
+    }
+
+    private static int CaptureDemoScreenshots(string outDir)
+    {
+        try
+        {
+            Directory.CreateDirectory(outDir);
+
+            var tmpDir = Path.Combine(Path.GetTempPath(), "DisplayFlowShotTmp");
+            var cfgService = new ConfigService(tmpDir);
+            var displayService = new DisplayService();
+            var wallpaperService = new WallpaperService();
+            var audioService = new AudioService();
+            var desktopFolderService = new DesktopFolderService();
+            var iconPosService = new DesktopIconPositionService(tmpDir);
+
+            var desktopProfile = new DisplayProfile
+            {
+                Name = "Desktop",
+                Description = "27\" QHD (Primary) + 24\" FHD secondary display",
+                IsDefault = true,
+                DesktopFolderPath = @"C:\Users\You\Desktop",
+                Monitors =
+                [
+                    new MonitorConfig { FriendlyName = "Main QHD 27\"", HardwareId = "DISP001", IsActive = true, IsPrimary = true, Width = 2560, Height = 1440, RefreshRateNumerator = 165, RefreshRateDenominator = 1, PositionX = 0, PositionY = 0, DpiPercent = 100, SupportedRefreshRates = [165, 144, 120, 60], MaxRefreshRateHz = 165, SupportedResolutions = ["2560x1440", "1920x1080"], SupportsHdr = true, HdrEnabled = false },
+                    new MonitorConfig { FriendlyName = "Secondary 24\"", HardwareId = "DISP002", IsActive = true, IsPrimary = false, Width = 1920, Height = 1080, RefreshRateNumerator = 60, RefreshRateDenominator = 1, PositionX = 2560, PositionY = 0, DpiPercent = 100, SupportedRefreshRates = [60], MaxRefreshRateHz = 60, SupportedResolutions = ["1920x1080"] },
+                    new MonitorConfig { FriendlyName = "Ultrawide 34\"", HardwareId = "DISP003", IsActive = false, IsPrimary = false, Width = 3440, Height = 1440, RefreshRateNumerator = 200, RefreshRateDenominator = 1, PositionX = 4480, PositionY = 0, DpiPercent = 100, SupportedRefreshRates = [200, 144, 120, 60], MaxRefreshRateHz = 200, SupportedResolutions = ["3440x1440", "2560x1440"], SupportsHdr = true, HdrEnabled = true }
+                ],
+                Audio = new AudioProfileConfig
+                {
+                    OutputDeviceName = "Studio Headphones (USB Audio)",
+                    InputDeviceName = "Desk Microphone (USB Audio)"
+                }
+            };
+
+            var rigProfile = new DisplayProfile
+            {
+                Name = "Gaming / Rig",
+                Description = "34\" Ultrawide 200 Hz HDR (Primary) + secondary audio",
+                IsDefault = false,
+                DesktopFolderPath = @"C:\Users\You\Desktop_Gaming",
+                Hotkey = new HotkeyConfig { Modifiers = 0x0003, VirtualKey = 0x32 },
+                Monitors =
+                [
+                    new MonitorConfig { FriendlyName = "Ultrawide 34\"", HardwareId = "DISP003", IsActive = true, IsPrimary = true, Width = 3440, Height = 1440, RefreshRateNumerator = 200, RefreshRateDenominator = 1, PositionX = 0, PositionY = 0, DpiPercent = 100, SupportedRefreshRates = [200, 144, 120, 60], MaxRefreshRateHz = 200, SupportedResolutions = ["3440x1440", "2560x1440"], SupportsHdr = true, HdrEnabled = true },
+                    new MonitorConfig { FriendlyName = "Main QHD 27\"", HardwareId = "DISP001", IsActive = true, IsPrimary = false, Width = 2560, Height = 1440, RefreshRateNumerator = 165, RefreshRateDenominator = 1, PositionX = 3440, PositionY = 0, DpiPercent = 100, SupportedRefreshRates = [165, 144, 120, 60], MaxRefreshRateHz = 165, SupportedResolutions = ["2560x1440", "1920x1080"], SupportsHdr = true },
+                    new MonitorConfig { FriendlyName = "Secondary 24\"", HardwareId = "DISP002", IsActive = false, IsPrimary = false, Width = 1920, Height = 1080, RefreshRateNumerator = 60, RefreshRateDenominator = 1, PositionX = -1920, PositionY = 0, DpiPercent = 100, SupportedRefreshRates = [60], MaxRefreshRateHz = 60, SupportedResolutions = ["1920x1080"] }
+                ],
+                Audio = new AudioProfileConfig
+                {
+                    OutputDeviceName = "Gaming Headset (USB)",
+                    InputDeviceName = "Headset Microphone (USB)"
+                }
+            };
+
+            var tripleProfile = new DisplayProfile
+            {
+                Name = "All Displays",
+                Description = "All three monitors active simultaneously",
+                IsDefault = false,
+                Monitors =
+                [
+                    new MonitorConfig { FriendlyName = "Main QHD 27\"", HardwareId = "DISP001", IsActive = true, IsPrimary = true, Width = 2560, Height = 1440, RefreshRateNumerator = 165, RefreshRateDenominator = 1, PositionX = 0, PositionY = 0, DpiPercent = 100 },
+                    new MonitorConfig { FriendlyName = "Secondary 24\"", HardwareId = "DISP002", IsActive = true, IsPrimary = false, Width = 1920, Height = 1080, RefreshRateNumerator = 60, RefreshRateDenominator = 1, PositionX = 2560, PositionY = 0, DpiPercent = 100 },
+                    new MonitorConfig { FriendlyName = "Ultrawide 34\"", HardwareId = "DISP003", IsActive = true, IsPrimary = false, Width = 3440, Height = 1440, RefreshRateNumerator = 200, RefreshRateDenominator = 1, PositionX = 4480, PositionY = 0, DpiPercent = 100 }
+                ]
+            };
+
+            var demoCfg = new AppConfig
+            {
+                Profiles = [desktopProfile, rigProfile, tripleProfile],
+                LastActiveProfileId = desktopProfile.Id,
+                DefaultDesktopFolderPath = @"C:\Users\You\Desktop"
+            };
+
+            var orch = new ProfileOrchestrator(displayService, wallpaperService, audioService, desktopFolderService, iconPosService, cfgService, demoCfg);
+            using var hk = new HotkeyService();
+            using var tray = new TrayIconService();
+            var auto = new AutostartService();
+
+            void RenderWindowToPng(Window w, string fileName, double width, double height, Action? beforeRender = null)
+            {
+                w.Left = -10000;
+                w.Top = -10000;
+                w.Width = width;
+                w.Height = height;
+                w.ShowInTaskbar = false;
+                w.Show();
+
+                // Let WPF animations & bindings finish completely so Opacity is 1.0
+                var frame = new System.Windows.Threading.DispatcherFrame();
+                var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(550) };
+                timer.Tick += (_, _) => { timer.Stop(); frame.Continue = false; };
+                timer.Start();
+                System.Windows.Threading.Dispatcher.PushFrame(frame);
+
+                beforeRender?.Invoke();
+                w.UpdateLayout();
+
+                // Pump briefly so selection-triggered fade-ins finish completely
+                var frame2 = new System.Windows.Threading.DispatcherFrame();
+                var timer2 = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(350) };
+                timer2.Tick += (_, _) => { timer2.Stop(); frame2.Continue = false; };
+                timer2.Start();
+                System.Windows.Threading.Dispatcher.PushFrame(frame2);
+
+                w.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                w.UpdateLayout();
+
+                var root = w.Content as FrameworkElement ?? w;
+                root.BeginAnimation(UIElement.OpacityProperty, null);
+                root.Opacity = 1.0;
+
+                int pxW = Math.Max(1, (int)Math.Round(w.ActualWidth > 0 ? w.ActualWidth : width));
+                int pxH = Math.Max(1, (int)Math.Round(w.ActualHeight > 0 ? w.ActualHeight : height));
+
+                var dv = new System.Windows.Media.DrawingVisual();
+                using (var dc = dv.RenderOpen())
+                {
+                    var bg = w.Background ?? new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x0E, 0x0E, 0x10));
+                    dc.DrawRectangle(bg, null, new Rect(0, 0, pxW, pxH));
+                    dc.DrawRectangle(new System.Windows.Media.VisualBrush(root) { Stretch = System.Windows.Media.Stretch.None, AlignmentX = System.Windows.Media.AlignmentX.Left, AlignmentY = System.Windows.Media.AlignmentY.Top }, null, new Rect(0, 0, pxW, pxH));
+                }
+
+                var rtb = new System.Windows.Media.Imaging.RenderTargetBitmap(pxW, pxH, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+                rtb.Render(dv);
+
+                var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(rtb));
+                using var fs = File.Create(Path.Combine(outDir, fileName));
+                enc.Save(fs);
+                w.Hide();
+            }
+
+            var mainWin = new MainWindow(demoCfg, cfgService, displayService, audioService, desktopFolderService, orch, auto, hk, tray);
+            RenderWindowToPng(mainWin, "main-window.png", mainWin.Width > 0 ? mainWin.Width : 980, mainWin.Height > 0 ? mainWin.Height : 650, () =>
+            {
+                if (mainWin.FindName("ProfileListBox") is System.Windows.Controls.ListBox lb && lb.Items.Count > 1)
+                    lb.SelectedIndex = 1; // Select Gaming / Rig for rich preview
+            });
+            mainWin.AllowExit();
+            mainWin.Close();
+
+            var editWin = new EditProfileWindow(rigProfile, isCurrentlyActive: true, demoCfg, displayService, audioService, desktopFolderService);
+            RenderWindowToPng(editWin, "edit-profile.png", editWin.Width > 0 ? editWin.Width : 860, editWin.Height > 0 ? editWin.Height : 760);
+            editWin.Close();
+
+            var settingsWin = new SettingsWindow(demoCfg, cfgService, auto);
+            RenderWindowToPng(settingsWin, "settings.png", settingsWin.Width > 0 ? settingsWin.Width : 540, settingsWin.Height > 0 ? settingsWin.Height : 540, () =>
+            {
+                if (settingsWin.FindName("ConfigPathTextBlock") is System.Windows.Controls.TextBlock tb)
+                    tb.Text = @"C:\Users\You\AppData\Local\DisplayFlow\config.json";
+            });
+            settingsWin.Close();
+
+            return 0;
+        }
+        catch (Exception ex)
+        {
+            File.WriteAllText(Path.Combine(outDir, "screenshot_error.txt"), ex.ToString());
+            return 1;
+        }
     }
 }

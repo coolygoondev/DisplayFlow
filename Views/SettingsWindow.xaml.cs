@@ -23,6 +23,7 @@ public partial class SettingsWindow : Window
     {
         public string? Id { get; init; }
         public string Name { get; init; } = string.Empty;
+        public override string ToString() => Name;
     }
 
     public SettingsWindow(

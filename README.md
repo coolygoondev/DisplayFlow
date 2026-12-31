@@ -28,6 +28,27 @@ If you switch between a multi-monitor desk setup, a sim-racing rig, or a TV/couc
 
 **DisplayFlow** switches all of it atomically with one click, a tray menu item, a global hotkey, or directly from **[SearchFlow](https://github.com/coolygoondev/SearchFlow)**.
 
+## Screenshots
+
+<p align="center">
+  <img src="Assets/screenshots/main-window.png" alt="DisplayFlow main window showing profiles and live monitor layout details" width="100%" />
+</p>
+
+<table>
+  <tr>
+    <td width="58%" align="center">
+      <img src="Assets/screenshots/edit-profile.png" alt="DisplayFlow profile editor with drag-and-drop monitor positioning, resolution, Hz, HDR, and DPI" width="100%" /><br/>
+      <sub><strong>Profile Editor</strong> — drag monitors with snap guides, resolution/Hz (★ max), HDR &amp; DPI</sub>
+    </td>
+    <td width="42%" align="center">
+      <img src="Assets/screenshots/settings.png" alt="DisplayFlow settings window" width="100%" /><br/>
+      <sub><strong>Settings</strong> — wallpaper fit, startup profile, autostart &amp; tray behavior</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
 ## Features
 
 - **Native Win32 CCD Display Control** — Directly uses `QueryDisplayConfig` / `SetDisplayConfig` to toggle monitors, set primary display, resolution, refresh rate (with `★` on maximum Hz), rotation, scaling, and DPI.
