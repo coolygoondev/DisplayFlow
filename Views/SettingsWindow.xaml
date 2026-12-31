@@ -1,0 +1,251 @@
+<Window x:Class="DisplayFlow.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Einstellungen"
+        Width="680" Height="740"
+        MinWidth="560" MinHeight="520"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource BgWindowBrush}"
+        Foreground="{StaticResource TextPrimaryBrush}"
+        FontFamily="Segoe UI"
+        ShowInTaskbar="False">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="38"
+                      CornerRadius="0"
+                      GlassFrameThickness="0"
+                      ResizeBorderThickness="6"
+                      UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Grid x:Name="RootGrid" Opacity="0" RenderTransformOrigin="0.5,0.5">
+        <Grid.RenderTransform>
+            <ScaleTransform x:Name="RootScale" ScaleX="0.97" ScaleY="0.97" />
+        </Grid.RenderTransform>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="38" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="60" />
+        </Grid.RowDefinitions>
+
+        <!-- Custom Dark Title Bar -->
+        <Border Grid.Row="0" Background="{StaticResource BgWindowBrush}">
+            <Grid>
+                <TextBlock Text="Einstellungen"
+                           FontSize="13.5"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center"
+                           Margin="18,0,0,0" />
+
+                <Button Style="{StaticResource CaptionCloseButton}"
+                        HorizontalAlignment="Right"
+                        ToolTip="Schließen"
+                        Click="Close_Click">
+                    <Path Data="M 0 0 L 9 9 M 9 0 L 0 9"
+                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                          StrokeThickness="1.3" />
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- Scrollable Settings Cards (inspired by Display Profile Manager Settings) -->
+        <ScrollViewer Grid.Row="1"
+                      Margin="16,4,16,8"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled"
+                      Padding="0,0,6,0">
+            <StackPanel>
+
+                <!-- SECTION 1: Allgemein -->
+                <Border Background="{StaticResource BgPanelBrush}"
+                        BorderBrush="{StaticResource BorderBrushSubtle}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="18"
+                        Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Allgemein" FontSize="15.5" FontWeight="SemiBold" Margin="0,0,0,14" />
+
+                        <TextBlock Text="Wallpaper-Anpassung" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,6" />
+                        <ComboBox x:Name="WallpaperFitComboBox"
+                                  Style="{StaticResource DarkComboBox}"
+                                  DisplayMemberPath="Label"
+                                  Margin="0,0,0,14"
+                                  SelectionChanged="WallpaperFitComboBox_SelectionChanged" />
+
+                        <Grid>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Konfigurationsordner" FontSize="12.5" FontWeight="SemiBold" />
+                                <TextBlock x:Name="ConfigPathTextBlock"
+                                           FontSize="11.5"
+                                           Foreground="{StaticResource TextMutedBrush}"
+                                           Margin="0,2,0,0"
+                                           TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <Button Content="Öffnen"
+                                    Style="{StaticResource SecondaryButton}"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center"
+                                    Padding="14,6"
+                                    Click="OpenConfigFolder_Click" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- SECTION 2: Start -->
+                <Border Background="{StaticResource BgPanelBrush}"
+                        BorderBrush="{StaticResource BorderBrushSubtle}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="18"
+                        Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Start" FontSize="15.5" FontWeight="SemiBold" Margin="0,0,0,14" />
+
+                        <CheckBox x:Name="AutostartCheckBox"
+                                  Style="{StaticResource AccentCheckBox}"
+                                  Content="Mit Windows starten"
+                                  FontSize="13"
+                                  Margin="0,0,0,8"
+                                  Checked="AutostartCheckBox_Changed"
+                                  Unchecked="AutostartCheckBox_Changed" />
+
+                        <CheckBox x:Name="StartMinimizedCheckBox"
+                                  Style="{StaticResource AccentCheckBox}"
+                                  Content="Beim Windows-Start minimiert im System-Tray starten"
+                                  FontSize="12.5"
+                                  Margin="22,0,0,16"
+                                  Checked="SettingsCheckBox_Changed"
+                                  Unchecked="SettingsCheckBox_Changed" />
+
+                        <TextBlock Text="App-Start" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,8" />
+
+                        <CheckBox x:Name="ApplyOnStartupCheckBox"
+                                  Style="{StaticResource AccentCheckBox}"
+                                  Content="Startprofil automatisch anwenden"
+                                  FontSize="12.5"
+                                  Margin="0,0,0,8"
+                                  Checked="ApplyOnStartupCheckBox_Changed"
+                                  Unchecked="ApplyOnStartupCheckBox_Changed" />
+
+                        <ComboBox x:Name="StartupProfileComboBox"
+                                  Style="{StaticResource DarkComboBox}"
+                                  DisplayMemberPath="Name"
+                                  SelectionChanged="StartupProfileComboBox_SelectionChanged" />
+                    </StackPanel>
+                </Border>
+
+                <!-- SECTION 3: Fensterverhalten -->
+                <Border Background="{StaticResource BgPanelBrush}"
+                        BorderBrush="{StaticResource BorderBrushSubtle}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="18"
+                        Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Fensterverhalten" FontSize="15.5" FontWeight="SemiBold" Margin="0,0,0,14" />
+
+                        <TextBlock Text="Beim Schließen der Anwendung:" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,8" />
+
+                        <RadioButton x:Name="CloseToTrayRadio"
+                                     Style="{StaticResource AccentRadioButton}"
+                                     GroupName="CloseAction"
+                                     Content="In den System-Tray minimieren"
+                                     Margin="0,0,0,8"
+                                     Checked="CloseActionRadio_Changed" />
+
+                        <RadioButton x:Name="ExitAppRadio"
+                                     Style="{StaticResource AccentRadioButton}"
+                                     GroupName="CloseAction"
+                                     Content="Anwendung vollständig beenden"
+                                     Margin="0,0,0,16"
+                                     Checked="CloseActionRadio_Changed" />
+
+                        <TextBlock Text="Benachrichtigungen" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,8" />
+
+                        <CheckBox x:Name="ShowNotificationsCheckBox"
+                                  Style="{StaticResource AccentCheckBox}"
+                                  Content="Tray-Benachrichtigung anzeigen, wenn ein Profil angewendet wird"
+                                  FontSize="12.5"
+                                  Checked="SettingsCheckBox_Changed"
+                                  Unchecked="SettingsCheckBox_Changed" />
+                    </StackPanel>
+                </Border>
+
+                <!-- SECTION 4: Display-Wiederherstellung -->
+                <Border Background="{StaticResource BgPanelBrush}"
+                        BorderBrush="{StaticResource BorderBrushSubtle}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="18"
+                        Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Display-Wiederherstellung" FontSize="15.5" FontWeight="SemiBold" Margin="0,0,0,12" />
+
+                        <CheckBox x:Name="RollbackOnFailureCheckBox"
+                                  Style="{StaticResource AccentCheckBox}"
+                                  Content="Profilwechsel abbrechen, wenn die Display-Konfiguration fehlschlägt"
+                                  FontSize="12.5"
+                                  Checked="SettingsCheckBox_Changed"
+                                  Unchecked="SettingsCheckBox_Changed" />
+
+                        <TextBlock Text="Schützt davor, dass Wallpaper, Audio oder Desktop-Ordner gewechselt werden, falls ein Monitor nicht gefunden wurde."
+                                   FontSize="11.5"
+                                   Foreground="{StaticResource TextMutedBrush}"
+                                   TextWrapping="Wrap"
+                                   Margin="24,6,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <!-- SECTION 5: Globale Hotkeys -->
+                <Border Background="{StaticResource BgPanelBrush}"
+                        BorderBrush="{StaticResource BorderBrushSubtle}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="18"
+                        Margin="0,0,0,6">
+                    <StackPanel>
+                        <TextBlock Text="Globale Hotkeys" FontSize="15.5" FontWeight="SemiBold" Margin="0,0,0,6" />
+                        <TextBlock Text="Aktive Tastenkombinationen deiner Profile (bearbeitbar im jeweiligen Profil-Editor):"
+                                   FontSize="11.5"
+                                   Foreground="{StaticResource TextMutedBrush}"
+                                   Margin="0,0,0,10" />
+
+                        <Border Background="{StaticResource BgInputBrush}"
+                                BorderBrush="{StaticResource BorderBrushSubtle}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="12,10">
+                            <TextBlock x:Name="HotkeysSummaryTextBlock"
+                                       FontSize="12"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Footer -->
+        <Border Grid.Row="2"
+                Background="{StaticResource BgPanelBrush}"
+                BorderBrush="{StaticResource BorderBrushSubtle}"
+                BorderThickness="0,1,0,0"
+                Padding="18,0">
+            <Grid>
+                <TextBlock Text="Änderungen werden automatisch gespeichert."
+                           FontSize="12"
+                           Foreground="{StaticResource TextMutedBrush}"
+                           VerticalAlignment="Center" />
+
+                <Button Content="Schließen"
+                        Style="{StaticResource AccentButton}"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Padding="22,8"
+                        Click="Close_Click" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,11 @@
+name: Feature request
+description: Suggest a new feature for DisplayFlow
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Describe your idea
+    validations:
+      required: true
